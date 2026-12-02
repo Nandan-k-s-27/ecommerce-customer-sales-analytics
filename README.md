@@ -1,0 +1,125 @@
+# E-Commerce Customer & Sales Analytics
+
+Public interactive web application embedding the **E-Commerce Customer & Sales Analytics** Databricks AI/BI dashboard via **Databricks external-user embedding** on **Vercel** — allowing visitors to explore all 5 dashboard pages and global filters without a Databricks account.
+
+## 1. Project Overview
+
+This application serves as a secure public frontend and server-side token broker for a published Databricks AI/BI (Lakeview) dashboard (`01f1ed8f12c81166b9350ca92939fa2d`). Rather than rebuilding charts in custom frontend code or using static screenshots, the Databricks published dashboard remains the single source of truth and analytics engine.
+
+## 2. Business Problem
+
+E-commerce stakeholders and portfolio reviewers need interactive access to executive KPIs, revenue trends, category performance, customer retention, and delivery SLAs without requiring individual Databricks workspace seats or exposing workspace credentials.
+
+## 3. Architecture
+
+```text
+Browser (Public Visitor - No Databricks Account)
+   |
+   | HTTPS
+   v
+Vercel Next.js Application (App Router)
+   |
+   | GET /api/dashboard-token (same-origin)
+   v
+Vercel Server-Side Route (/app/api/dashboard-token/route.ts)
+   |
+   | 1. POST /oidc/v1/token (OAuth client_credentials)
+   | 2. GET  /api/2.0/lakeview/dashboards/{id}/published/tokeninfo
+   | 3. POST /oidc/v1/token (authorization_details exchange)
+   v
+Short-Lived Viewer-Scoped Dashboard Token
+   |
+   | @databricks/aibi-client (DatabricksDashboard)
+   v
+Published Databricks AI/BI Dashboard (5 Pages + Global Filters)
+```
+
+## 4. Data Pipeline
+
+Data is ingested, cleansed, conformed, and aggregated in Databricks using a Medallion Lakehouse pipeline orchestrated on Azure Databricks with Unity Catalog governance and Delta Lake storage.
+
+## 5. Bronze / Silver / Gold Architecture
+
+- **Bronze:** Raw ingested e-commerce orders, customers, products, order items, and delivery events stored as Delta tables.
+- **Silver:** Deduplicated, type-cast, null-handled, and referentially validated transactional and master datasets.
+- **Gold:** Dimensional star-schema and pre-aggregated analytics tables powering Databricks SQL and AI/BI visuals.
+
+## 6. Gold Data Model
+
+Required Unity Catalog Gold objects (`ecommerce_catalog.gold`):
+
+- `ecommerce_catalog.gold.dim_date`
+- `ecommerce_catalog.gold.dim_customers`
+- `ecommerce_catalog.gold.dim_products`
+- `ecommerce_catalog.gold.fact_order_sales`
+- `ecommerce_catalog.gold.gold_daily_sales_summary`
+- `ecommerce_catalog.gold.gold_category_performance`
+- `ecommerce_catalog.gold.gold_customer_retention`
+- `ecommerce_catalog.gold.gold_delivery_efficiency`
+
+## 7. Dashboard Pages & Visuals
+
+All 5 published Databricks AI/BI dashboard pages and 3 global filters (**Date Range**, **Customer State**, **Product Category**) are preserved:
+
+1. **Executive Overview** — 6 executive KPI cards
+2. **Sales Performance** — Revenue Trend, Orders Trend, AOV Trend
+3. **Product & Category** — Category Revenue, Category Units, Category Freight
+4. **Customer Analytics** — Customer Retention, Customer Order Distribution
+5. **Delivery Performance** — Average Delivery Lag, Monthly On-Time Delivery %, State-wise On-Time Delivery %, State-wise Average Delivery Lag
+
+## 8. KPI Definitions
+
+- **Total Revenue:** `13,496,408.43` — Sum of net order item revenue across completed orders.
+- **Total Orders:** `98,205` — Distinct count of valid orders.
+- **Total Customers:** `95,560` — Distinct count of purchasing customers.
+- **Average Order Value (AOV):** `137.43` — Total Revenue divided by Total Orders.
+- **Total Units Sold:** `112,650` — Total quantity of units across all order line items.
+- **On-Time Delivery:** `93.23%` — Percentage of delivered orders arriving on or before the estimated delivery date.
+
+## 9. Technology Stack
+
+- **Analytics & Lakehouse:** Databricks, Delta Lake, Unity Catalog, Databricks SQL, Databricks AI/BI
+- **Cloud:** Microsoft Azure
+- **Data Engineering:** Python, SQL
+- **Web Application:** Next.js (App Router), React, TypeScript, `@databricks/aibi-client`
+- **Hosting:** Vercel
+
+## 10. Databricks External Embedding Architecture
+
+1. A dedicated Databricks **Service Principal** (`ecommerce-dashboard-public`) is granted `CAN RUN` on the published dashboard and `SELECT` on only the required `ecommerce_catalog.gold.*` tables plus SQL Warehouse `CAN USE`.
+2. The dashboard is published with **Individual data permissions**.
+3. The Vercel server route (`GET /api/dashboard-token`) exchanges the Service Principal OAuth credentials for a broad token, calls `/api/2.0/lakeview/dashboards/{dashboard_id}/published/tokeninfo` with a non-PII `external_viewer_id`, and exchanges `authorization_details` at `/oidc/v1/token` for a short-lived, dashboard-scoped token.
+4. `@databricks/aibi-client` renders the interactive dashboard in the browser and uses `getNewToken` to refresh expired tokens seamlessly.
+
+## 11. Vercel Deployment
+
+1. Push this repository to GitHub.
+2. Import the repository in Vercel.
+3. Configure server-only Environment Variables in **Vercel Project -> Settings -> Environment Variables**:
+   - `DATABRICKS_INSTANCE_URL`
+   - `DATABRICKS_WORKSPACE_ID`
+   - `DATABRICKS_DASHBOARD_ID`
+   - `DATABRICKS_CLIENT_ID`
+   - `DATABRICKS_CLIENT_SECRET`
+4. Deploy/redeploy to Production.
+5. Add the Vercel production URL (`https://<your-project>.vercel.app`) to Databricks Workspace **Approved Domains** for embedding.
+
+## 12. Security Approach
+
+- **No browser secrets:** `DATABRICKS_CLIENT_ID` and `DATABRICKS_CLIENT_SECRET` are strictly server-side (never prefixed with `NEXT_PUBLIC_`).
+- **Short-lived scoped tokens:** Only the downscoped OIDC dashboard token is returned to the browser, with `Cache-Control: no-store`.
+- **Origin validation:** `/api/dashboard-token` validates `Origin` / `Sec-Fetch-Site` headers.
+- **Non-PII viewer identity:** Generates an anonymous `portfolio-viewer-<uuid>` identifier with zero PII.
+- **Git hygiene:** `.env`, `.env.local`, and `.env.*.local` are excluded in `.gitignore`.
+
+## 13. Data Quality Validation
+
+Gold tables are validated for schema conformance, non-null primary keys, referential integrity between `fact_order_sales` and dimension tables, and reconciliation against source order totals.
+
+## 14. GitHub Repository
+
+`https://github.com/Nandan-k-s-27/ecommerce-customer-sales-analytics`
+
+## 15. Live Dashboard URL
+
+Configure after Vercel deployment: `https://<your-vercel-project>.vercel.app`
