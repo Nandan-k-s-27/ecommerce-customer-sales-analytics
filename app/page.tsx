@@ -1,14 +1,15 @@
+import Link from "next/link";
 import Dashboard from "@/components/Dashboard";
 
 const TECHNOLOGIES = [
-  "Databricks",
+  "Databricks AI/BI",
   "Delta Lake",
   "Unity Catalog",
   "Databricks SQL",
   "Azure",
   "Python",
   "SQL",
-  "Next.js",
+  "Next.js 15",
   "TypeScript",
 ];
 
@@ -18,14 +19,23 @@ export default function HomePage() {
       <header className="site-header">
         <div className="header-inner">
           <div className="header-title-group">
+            <div className="header-eyebrow">
+              <span className="live-dot" aria-hidden="true" />
+              <span>Databricks Lakehouse &bull; Public External-User Embed</span>
+            </div>
             <h1>E-Commerce Customer &amp; Sales Analytics</h1>
             <p className="header-subtitle">
-              Databricks | Azure | SQL | Data Engineering
+              Interactive 5-page Databricks AI/BI dashboard backed by Unity Catalog Gold
+              tables and server-side OIDC token exchange &mdash; no Databricks login
+              required.
             </p>
           </div>
-          <div className="header-badges">
-            <span className="badge badge-live">Interactive Analytics Dashboard</span>
-            <span className="badge">External-User Embedding</span>
+          <div className="header-actions">
+            <span className="badge badge-live">Live Lakehouse</span>
+            <span className="badge">OAuth Scoped Token</span>
+            <Link href="/dashboard" className="header-cta">
+              Focused View &rarr;
+            </Link>
           </div>
         </div>
       </header>
@@ -33,28 +43,41 @@ export default function HomePage() {
       <main className="main-content">
         <section className="dashboard-card" aria-label="Interactive Analytics Dashboard">
           <div className="dashboard-card-bar">
-            <span className="dashboard-card-label">
-              Databricks AI/BI Dashboard &mdash; Live Interactive View
-            </span>
-            <span className="dashboard-card-hint">
-              5 Pages &bull; Global Filters: Date Range, Customer State, Product Category
-            </span>
+            <div className="dashboard-card-title-wrap">
+              <span className="dashboard-card-dot" aria-hidden="true" />
+              <span className="dashboard-card-label">
+                Databricks AI/BI Dashboard
+              </span>
+            </div>
+            <div className="dashboard-card-meta">
+              <span className="meta-pill">5 Pages</span>
+              <span className="meta-pill">
+                Filters: Date Range &bull; Customer State &bull; Product Category
+              </span>
+            </div>
           </div>
           <Dashboard />
         </section>
 
         <footer className="portfolio-footer">
-          <div className="footer-section">
-            <h2>Project</h2>
+          <div className="footer-card">
+            <h2>Project Architecture</h2>
             <p>
-              <strong>E-Commerce Customer &amp; Sales Analytics Pipeline</strong> &mdash;
-              End-to-end Lakehouse analytics powered by Databricks AI/BI, Unity Catalog
-              Gold tables, and secure server-side OAuth token exchange for public
-              external-user embedding.
+              <strong>Medallion Lakehouse Pipeline</strong> &mdash; Bronze, Silver, and
+              Gold Delta tables in Unity Catalog power the published Databricks AI/BI
+              dashboard as the single analytics source of truth.
             </p>
           </div>
-          <div className="footer-section">
-            <h2>Technology</h2>
+          <div className="footer-card">
+            <h2>Security &amp; Embedding</h2>
+            <p>
+              Server-side Vercel API route exchanges Service Principal OAuth credentials
+              for a short-lived, dashboard-scoped OIDC token. No client secrets are
+              exposed to the browser.
+            </p>
+          </div>
+          <div className="footer-card">
+            <h2>Technology Stack</h2>
             <ul className="tech-list">
               {TECHNOLOGIES.map((tech) => (
                 <li key={tech} className="tech-pill">

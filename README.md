@@ -136,4 +136,8 @@ Gold tables are validated for schema conformance, non-null primary keys, referen
 
 ## 15. Live Demo URL
 
-`https://<your-vercel-project>.vercel.app` *(configure after Vercel deployment)*
+[https://ecommerce-customer-sales-analytics.vercel.app/](https://ecommerce-customer-sales-analytics.vercel.app/)
+
+## 16. License
+
+This project is licensed under the [MIT License](./LICENSE).

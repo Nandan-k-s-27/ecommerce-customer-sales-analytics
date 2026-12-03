@@ -117,8 +117,25 @@ export default function Dashboard() {
     <div className="dashboard-viewport">
       {status === "loading" && (
         <div className="dashboard-state-overlay" role="status" aria-live="polite">
-          <div className="spinner" aria-hidden="true" />
-          <p className="state-message">Loading analytics dashboard...</p>
+          <div className="loading-caption">
+            <div className="spinner" aria-hidden="true" />
+            <p className="state-message">Loading analytics dashboard...</p>
+          </div>
+          <div className="skeleton-shell" aria-hidden="true">
+            <div className="skeleton-kpi-row">
+              <div className="skeleton-box skeleton-kpi" />
+              <div className="skeleton-box skeleton-kpi" />
+              <div className="skeleton-box skeleton-kpi" />
+              <div className="skeleton-box skeleton-kpi" />
+            </div>
+            <div className="skeleton-charts-row">
+              <div className="skeleton-box skeleton-chart-lg" />
+              <div className="skeleton-box skeleton-chart-lg" />
+            </div>
+          </div>
+          <p className="state-submessage">
+            First load may take 10&ndash;30s if the SQL Warehouse is resuming.
+          </p>
         </div>
       )}
 
@@ -140,7 +157,7 @@ export default function Dashboard() {
       <div
         id="dashboard-container"
         ref={containerRef}
-        className="dashboard-mount"
+        className={`dashboard-mount${status === "ready" ? " is-ready" : ""}`}
       />
     </div>
   );
