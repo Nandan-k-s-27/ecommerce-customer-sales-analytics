@@ -76,7 +76,7 @@ export default function Dashboard() {
           dashboardId: payload.dashboardId,
           token: payload.token,
           container: containerRef.current,
-          colorScheme: "light",
+          colorScheme: "dark",
           getNewToken: async () => {
             const refreshed = await fetchDashboardToken(true);
             return refreshed.token;

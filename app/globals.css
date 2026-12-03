@@ -1,11 +1,11 @@
 :root {
-  --bg-page: #fafafa;
-  --bg-surface: #ffffff;
-  --text-primary: #111827;
-  --text-secondary: #4b5563;
-  --text-muted: #6b7280;
-  --border: #e5e7eb;
-  --accent: #111827;
+  --bg-page: #09090b;
+  --bg-surface: #111113;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --border: #27272a;
+  --accent: #fafafa;
 }
 
 *,
@@ -100,17 +100,17 @@ body {
 
 .nav-link:hover {
   color: var(--text-primary);
-  background: #f3f4f6;
+  background: #18181b;
 }
 
 .nav-link-primary {
   color: var(--text-primary);
-  background: #f3f4f6;
+  background: #18181b;
   border: 1px solid var(--border);
 }
 
 .nav-link-primary:hover {
-  background: #e5e7eb;
+  background: #27272a;
 }
 
 /* ---------- Main Content ---------- */
@@ -205,7 +205,7 @@ body {
 }
 
 .state-error {
-  color: #b91c1c;
+  color: #f87171;
 }
 
 .retry-button {
@@ -213,7 +213,7 @@ body {
   padding: 0.45rem 0.9rem;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: #ffffff;
+  color: #09090b;
   background: var(--accent);
   border: none;
   border-radius: 6px;
@@ -221,7 +221,7 @@ body {
 }
 
 .retry-button:hover {
-  background: #1f2937;
+  background: #e4e4e7;
 }
 
 /* ---------- Minimal Footer ---------- */
