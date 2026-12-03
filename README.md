@@ -91,18 +91,31 @@ All 5 published Databricks AI/BI dashboard pages and 3 global filters (**Date Ra
 3. The Vercel server route (`GET /api/dashboard-token`) exchanges the Service Principal OAuth credentials for a broad token, calls `/api/2.0/lakeview/dashboards/{dashboard_id}/published/tokeninfo` with a non-PII `external_viewer_id`, and exchanges `authorization_details` at `/oidc/v1/token` for a short-lived, dashboard-scoped token.
 4. `@databricks/aibi-client` renders the interactive dashboard in the browser and uses `getNewToken` to refresh expired tokens seamlessly.
 
-## 11. Vercel Deployment
+## 11. Environment Variables & Vercel Deployment
+
+| Variable | Scope | Description |
+| --- | --- | --- |
+| `DATABRICKS_INSTANCE_URL` | Server-only | Databricks workspace URL (`https://dbc-d16b1304-1bb6.cloud.databricks.com`) |
+| `DATABRICKS_WORKSPACE_ID` | Server-only | Databricks workspace ID |
+| `DATABRICKS_DASHBOARD_ID` | Server-only | Published AI/BI dashboard ID |
+| `DATABRICKS_SP_CLIENT_ID` | Server-only | Service Principal Application ID (`ecommerce-dashboard-public`) |
+| `DATABRICKS_SP_CLIENT_SECRET` | Server-only | Service Principal OAuth secret (never prefix with `NEXT_PUBLIC_`) |
+
+### Local Setup
+
+1. Copy `.env.example` to `.env.local` and fill in `DATABRICKS_SP_CLIENT_ID` and `DATABRICKS_SP_CLIENT_SECRET`.
+2. Install dependencies: `npm install`
+3. Start the dev server: `npm run dev`
+4. Open `http://localhost:3000` or `http://localhost:3000/dashboard`.
+
+### Vercel Deployment
 
 1. Push this repository to GitHub.
 2. Import the repository in Vercel.
-3. Configure server-only Environment Variables in **Vercel Project -> Settings -> Environment Variables**:
-   - `DATABRICKS_INSTANCE_URL`
-   - `DATABRICKS_WORKSPACE_ID`
-   - `DATABRICKS_DASHBOARD_ID`
-   - `DATABRICKS_CLIENT_ID`
-   - `DATABRICKS_CLIENT_SECRET`
+3. Configure the 5 server-only Environment Variables above in **Vercel Project -> Settings -> Environment Variables**.
 4. Deploy/redeploy to Production.
-5. Add the Vercel production URL (`https://<your-project>.vercel.app`) to Databricks Workspace **Approved Domains** for embedding.
+5. In Databricks Workspace Admin settings, set embedding policy to **Allow approved domains** and add `https://<your-project>.vercel.app`.
+6. Ensure the dashboard is republished **without embedded credentials** (**Individual data permissions**) so external-user embedding uses the Service Principal's `SELECT` privileges.
 
 ## 12. Security Approach
 

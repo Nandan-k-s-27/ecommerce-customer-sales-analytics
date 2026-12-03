@@ -48,8 +48,12 @@ export function getDatabricksConfig(): DatabricksConfig {
   const instanceUrl = process.env.DATABRICKS_INSTANCE_URL?.trim().replace(/\/+$/, "");
   const workspaceId = process.env.DATABRICKS_WORKSPACE_ID?.trim();
   const dashboardId = process.env.DATABRICKS_DASHBOARD_ID?.trim();
-  const clientId = process.env.DATABRICKS_CLIENT_ID?.trim();
-  const clientSecret = process.env.DATABRICKS_CLIENT_SECRET?.trim();
+  const clientId = (
+    process.env.DATABRICKS_SP_CLIENT_ID ?? process.env.DATABRICKS_CLIENT_ID
+  )?.trim();
+  const clientSecret = (
+    process.env.DATABRICKS_SP_CLIENT_SECRET ?? process.env.DATABRICKS_CLIENT_SECRET
+  )?.trim();
 
   if (
     !instanceUrl ||

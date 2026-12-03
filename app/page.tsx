@@ -1,4 +1,4 @@
-import DatabricksDashboard from "@/components/DatabricksDashboard";
+import Dashboard from "@/components/Dashboard";
 
 const TECHNOLOGIES = [
   "Databricks",
@@ -40,7 +40,7 @@ export default function HomePage() {
               5 Pages &bull; Global Filters: Date Range, Customer State, Product Category
             </span>
           </div>
-          <DatabricksDashboard />
+          <Dashboard />
         </section>
 
         <footer className="portfolio-footer">
