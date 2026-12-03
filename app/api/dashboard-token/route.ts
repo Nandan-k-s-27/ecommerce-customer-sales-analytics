@@ -16,6 +16,7 @@ const NO_STORE_HEADERS = {
 };
 
 // Short server-side cache (< token lifetime) to stay well below Databricks' 20 loads/sec limit.
+// Note: Because this cached token is shared across visitors, external_viewer_id is not per-visitor.
 const MAX_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes (Databricks tokens are typically 1 hour)
 let cachedToken: { payload: ScopedDashboardToken; expiresAt: number } | null = null;
 

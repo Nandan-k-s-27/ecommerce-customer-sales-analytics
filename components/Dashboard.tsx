@@ -53,6 +53,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     let isCancelled = false;
+    let readyTimeoutId: ReturnType<typeof setTimeout> | null = null;
 
     async function mountDashboard() {
       const container = containerRef.current;
@@ -84,7 +85,13 @@ export default function Dashboard() {
 
         dashboardRef.current = dashboard;
         dashboard.initialize();
-        setStatus("ready");
+        // @databricks/aibi-client exposes no onLoad callback; hold the loading overlay
+        // briefly so the embedded iframe can finish initial paint before revealing it.
+        readyTimeoutId = setTimeout(() => {
+          if (!isCancelled) {
+            setStatus("ready");
+          }
+        }, 2000);
       } catch {
         if (!isCancelled) {
           setStatus("error");
@@ -96,6 +103,9 @@ export default function Dashboard() {
 
     return () => {
       isCancelled = true;
+      if (readyTimeoutId !== null) {
+        clearTimeout(readyTimeoutId);
+      }
       if (dashboardRef.current) {
         dashboardRef.current.destroy();
         dashboardRef.current = null;

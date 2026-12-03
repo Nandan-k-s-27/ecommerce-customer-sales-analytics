@@ -85,7 +85,9 @@ function buildBasicAuthHeader(clientId: string, clientSecret: string): string {
 }
 
 async function fetchServicePrincipalToken(config: DatabricksConfig): Promise<string> {
-  const tokenUrl = `${config.instanceUrl}/oidc/v1/token`;
+  const tokenUrl = `${config.instanceUrl}/oidc/v1/token?o=${encodeURIComponent(
+    config.workspaceId
+  )}`;
   const body = new URLSearchParams({
     grant_type: "client_credentials",
     scope: "all-apis",
@@ -127,6 +129,7 @@ async function fetchPublishedTokenInfo(
       config.dashboardId
     )}/published/tokeninfo`
   );
+  url.searchParams.set("o", config.workspaceId);
   url.searchParams.set("external_viewer_id", externalViewerId);
   url.searchParams.set("external_value", externalValue);
 
@@ -161,10 +164,24 @@ async function exchangeScopedDashboardToken(
   config: DatabricksConfig,
   tokenInfo: TokenInfoResponse
 ): Promise<{ accessToken: string; expiresIn: number }> {
-  const tokenUrl = `${config.instanceUrl}/oidc/v1/token`;
+  const tokenUrl = `${config.instanceUrl}/oidc/v1/token?o=${encodeURIComponent(
+    config.workspaceId
+  )}`;
+  const { authorization_details, ...params } = tokenInfo;
+  const stringifiedParams: Record<string, string> = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null) continue;
+    stringifiedParams[key] =
+      typeof value === "string"
+        ? value
+        : typeof value === "object"
+          ? JSON.stringify(value)
+          : String(value);
+  }
   const body = new URLSearchParams({
     grant_type: "client_credentials",
-    authorization_details: JSON.stringify(tokenInfo.authorization_details),
+    ...stringifiedParams,
+    authorization_details: JSON.stringify(authorization_details),
   });
 
   const response = await fetch(tokenUrl, {

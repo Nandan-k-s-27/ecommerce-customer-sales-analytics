@@ -119,11 +119,12 @@ All 5 published Databricks AI/BI dashboard pages and 3 global filters (**Date Ra
 
 ## 12. Security Approach
 
-- **No browser secrets:** `DATABRICKS_CLIENT_ID` and `DATABRICKS_CLIENT_SECRET` are strictly server-side (never prefixed with `NEXT_PUBLIC_`).
-- **Short-lived scoped tokens:** Only the downscoped OIDC dashboard token is returned to the browser, with `Cache-Control: no-store`.
-- **Origin validation:** `/api/dashboard-token` validates `Origin` / `Sec-Fetch-Site` headers.
-- **Non-PII viewer identity:** Generates an anonymous `portfolio-viewer-<uuid>` identifier with zero PII.
+- **No browser secrets:** `DATABRICKS_SP_CLIENT_ID` and `DATABRICKS_SP_CLIENT_SECRET` are strictly server-side (never prefixed with `NEXT_PUBLIC_`).
+- **Shared short-lived scoped token:** `/api/dashboard-token` returns a downscoped OIDC dashboard token (cached briefly on the server and shared across visitors) with `Cache-Control: no-store`.
+- **Origin check:** `/api/dashboard-token` checks `Origin` / `Sec-Fetch-Site` headers to block cross-site browser requests only.
+- **Non-PII viewer identity:** Generates an anonymous `portfolio-viewer-<uuid>` identifier with zero PII when minting a token.
 - **Git hygiene:** `.env`, `.env.local`, and `.env.*.local` are excluded in `.gitignore`.
+- **Cold-start note:** On Databricks Free Edition, the SQL Warehouse auto-stops when idle, so the first dashboard load can take 10–30 seconds while compute resumes.
 
 ## 13. Data Quality Validation
 
@@ -133,6 +134,6 @@ Gold tables are validated for schema conformance, non-null primary keys, referen
 
 `https://github.com/Nandan-k-s-27/ecommerce-customer-sales-analytics`
 
-## 15. Live Dashboard URL
+## 15. Live Demo URL
 
-Configure after Vercel deployment: `https://<your-vercel-project>.vercel.app`
+`https://<your-vercel-project>.vercel.app` *(configure after Vercel deployment)*
