@@ -34,15 +34,36 @@ Short-Lived Viewer-Scoped Dashboard Token
 Published Databricks AI/BI Dashboard (5 Pages + Global Filters)
 ```
 
-## 4. Data Pipeline
+## 4. End-to-End Repository Structure
 
-Data is ingested, cleansed, conformed, and aggregated in Databricks using a Medallion Lakehouse pipeline orchestrated on Azure Databricks with Unity Catalog governance and Delta Lake storage.
+```text
+├── databricks/
+│   ├── notebooks/
+│   │   ├── 01_ingest_bronze.py           # Auto Loader CSV -> Bronze Delta + ops.pipeline_run_log
+│   │   ├── 02_transform_silver.py        # Schema casting, DQ flags, dedup, quarantine & reconciliation
+│   │   └── 03_aggregate_gold.py          # Reference pointer to Gold SQL build
+│   └── sql/
+│       ├── 01_setup_unity_catalog.sql    # Catalog, schemas, landing volume, ops & quarantine DDL
+│       ├── 02_build_gold_layer.sql       # Gold star schema & analytics marts DDL + ETL
+│       ├── 03_validation_and_dq_checks.sql # Cross-layer DQ & revenue reconciliation queries
+│       ├── 04_dashboard_queries.sql      # KPI & chart SQL powering the AI/BI dashboard
+│       └── 05_grants_service_principal.sql # Unity Catalog USE CATALOG & SELECT grants
+├── app/
+│   ├── api/dashboard-token/route.ts      # Server-side OAuth -> /tokeninfo -> scoped OIDC token
+│   ├── dashboard/page.tsx                # Focused full-screen dashboard route
+│   └── page.tsx                          # Public analytics overview
+├── components/
+│   ├── Dashboard.tsx                     # @databricks/aibi-client wrapper + token refresh
+│   └── ThemeContext.tsx                  # Light/dark theme state & toggle
+└── lib/
+    └── databricks.ts                     # Databricks OAuth & Lakeview token exchange client
+```
 
 ## 5. Bronze / Silver / Gold Architecture
 
-- **Bronze:** Raw ingested e-commerce orders, customers, products, order items, and delivery events stored as Delta tables.
-- **Silver:** Deduplicated, type-cast, null-handled, and referentially validated transactional and master datasets.
-- **Gold:** Dimensional star-schema and pre-aggregated analytics tables powering Databricks SQL and AI/BI visuals.
+- **Bronze (`01_ingest_bronze.py`):** Ingests 5 Olist e-commerce CSV datasets (`orders`, `order_items`, `customers`, `payments`, `products`) from `/Volumes/ecommerce_catalog/bronze/landing/` using Databricks Auto Loader (`cloudFiles`, `trigger(availableNow=True)`) with `_rescued_data`, `_ingest_timestamp`, `_source_filename`, and run auditing in `ecommerce_catalog.ops.pipeline_run_log`.
+- **Silver (`02_transform_silver.py`):** Applies explicit schema casting, data quality profiling, business rule checks, `dq_is_valid`/`is_cancelled`/`is_delivered` flags, deterministic natural-key deduplication, orphan order-item filtering, quarantine persistence (`ecommerce_catalog.silver.quarantine_records`), and row-count reconciliation (`ecommerce_catalog.ops.dq_metrics`).
+- **Gold (`02_build_gold_layer.sql`):** Builds the star schema (`dim_date`, `dim_customers`, `dim_products`, `fact_order_sales`) and 4 pre-aggregated analytics marts powering Databricks SQL and AI/BI visuals.
 
 ## 6. Gold Data Model
 
