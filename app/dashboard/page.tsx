@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Dashboard from "@/components/Dashboard";
+import { ThemeToggle } from "@/components/ThemeContext";
 
 export default function DashboardPage() {
   return (
@@ -10,9 +11,12 @@ export default function DashboardPage() {
             <span className="toolbar-label">
               E-Commerce Customer &amp; Sales Analytics
             </span>
-            <Link href="/" className="nav-link">
-              &larr; Back to Overview
-            </Link>
+            <div className="topbar-nav">
+              <ThemeToggle />
+              <Link href="/" className="nav-link">
+                &larr; Back to Overview
+              </Link>
+            </div>
           </div>
           <Dashboard />
         </section>

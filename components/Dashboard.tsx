@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DatabricksDashboard as AIBIDashboard } from "@databricks/aibi-client";
+import { useTheme } from "@/components/ThemeContext";
 
 interface DashboardTokenResponse {
   token: string;
@@ -41,6 +42,7 @@ async function fetchDashboardToken(forceRefresh = false): Promise<DashboardToken
 }
 
 export default function Dashboard() {
+  const { theme } = useTheme();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const dashboardRef = useRef<AIBIDashboard | null>(null);
   const [status, setStatus] = useState<DashboardStatus>("loading");
@@ -76,7 +78,7 @@ export default function Dashboard() {
           dashboardId: payload.dashboardId,
           token: payload.token,
           container: containerRef.current,
-          colorScheme: "dark",
+          colorScheme: theme,
           getNewToken: async () => {
             const refreshed = await fetchDashboardToken(true);
             return refreshed.token;
@@ -111,7 +113,7 @@ export default function Dashboard() {
         dashboardRef.current = null;
       }
     };
-  }, [attempt]);
+  }, [attempt, theme]);
 
   return (
     <div className="dashboard-viewport">

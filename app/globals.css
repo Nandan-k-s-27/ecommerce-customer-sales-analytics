@@ -1,11 +1,31 @@
 :root {
+  --bg-page: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-hover: #f3f4f6;
+  --bg-hover-strong: #e5e7eb;
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --text-error: #b91c1c;
+  --border: #e5e7eb;
+  --accent: #111827;
+  --accent-contrast: #ffffff;
+  --accent-hover: #1f2937;
+}
+
+:root[data-theme="dark"] {
   --bg-page: #09090b;
   --bg-surface: #111113;
+  --bg-hover: #18181b;
+  --bg-hover-strong: #27272a;
   --text-primary: #fafafa;
   --text-secondary: #a1a1aa;
   --text-muted: #71717a;
+  --text-error: #f87171;
   --border: #27272a;
   --accent: #fafafa;
+  --accent-contrast: #09090b;
+  --accent-hover: #e4e4e7;
 }
 
 *,
@@ -100,17 +120,38 @@ body {
 
 .nav-link:hover {
   color: var(--text-primary);
-  background: #18181b;
+  background: var(--bg-hover);
 }
 
 .nav-link-primary {
   color: var(--text-primary);
-  background: #18181b;
+  background: var(--bg-hover);
   border: 1px solid var(--border);
 }
 
 .nav-link-primary:hover {
-  background: #27272a;
+  background: var(--bg-hover-strong);
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid var(--border);
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
 }
 
 /* ---------- Main Content ---------- */
@@ -205,7 +246,7 @@ body {
 }
 
 .state-error {
-  color: #f87171;
+  color: var(--text-error);
 }
 
 .retry-button {
@@ -213,7 +254,7 @@ body {
   padding: 0.45rem 0.9rem;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: #09090b;
+  color: var(--accent-contrast);
   background: var(--accent);
   border: none;
   border-radius: 6px;
@@ -221,7 +262,7 @@ body {
 }
 
 .retry-button:hover {
-  background: #e4e4e7;
+  background: var(--accent-hover);
 }
 
 /* ---------- Minimal Footer ---------- */

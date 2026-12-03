@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Dashboard from "@/components/Dashboard";
+import { ThemeToggle } from "@/components/ThemeContext";
 
 export default function HomePage() {
   return (
@@ -14,6 +15,7 @@ export default function HomePage() {
             <span className="topbar-subtitle">Databricks AI/BI</span>
           </div>
           <nav className="topbar-nav" aria-label="Primary">
+            <ThemeToggle />
             <a
               href="https://github.com/Nandan-k-s-27/ecommerce-customer-sales-analytics"
               target="_blank"
